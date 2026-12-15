@@ -24,8 +24,31 @@ export default function NotesPage() {
   const notes = getAllNotes();
   const tags = getAllTags();
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "@id": `${identity.siteUrl}/notes#blog`,
+    name: `Notes · ${identity.name}`,
+    description:
+      "Paper summaries and reading notes — mostly ML, systems, robotics, inference, and computer vision.",
+    url: `${identity.siteUrl}/notes`,
+    inLanguage: "en",
+    author: { "@id": `${identity.siteUrl}/#person` },
+    blogPost: notes.map((n) => ({
+      "@type": "BlogPosting",
+      headline: n.title,
+      url: `${identity.siteUrl}/notes/${n.slug}`,
+      datePublished: n.date || undefined,
+      keywords: n.tags.join(", "),
+    })),
+  };
+
   return (
     <div className="py-16 md:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Reveal>
         <Link
           href="/#thinking"

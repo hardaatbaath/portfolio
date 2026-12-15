@@ -59,8 +59,44 @@ export default async function NotePage({
   const date = formatMonthYear(note.date);
   const updated = note.updated ? formatMonthYear(note.updated) : "";
 
+  const url = `${identity.siteUrl}/notes/${note.slug}`;
+  const person = { "@id": `${identity.siteUrl}/#person` };
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${url}#article`,
+        headline: note.title,
+        description: note.summary ?? `Notes on ${note.title}.`,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: "en",
+        datePublished: note.date || undefined,
+        dateModified: note.updated || note.date || undefined,
+        author: person,
+        publisher: person,
+        keywords: note.tags.join(", "),
+        // Link the note to the original paper it summarizes.
+        ...(note.paper ? { citation: note.paper, isBasedOn: note.paper } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: identity.siteUrl },
+          { "@type": "ListItem", position: 2, name: "Notes", item: `${identity.siteUrl}/notes` },
+          { "@type": "ListItem", position: 3, name: note.title, item: url },
+        ],
+      },
+    ],
+  };
+
   return (
     <article className="py-16 md:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Reveal>
         <Link
           href="/notes"

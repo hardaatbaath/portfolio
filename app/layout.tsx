@@ -54,6 +54,7 @@ export const viewport: Viewport = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${identity.siteUrl}/#person`,
   name: identity.name,
   url: identity.siteUrl,
   image: `${identity.siteUrl}/avatar.png`,
@@ -69,6 +70,20 @@ const personJsonLd = {
     socials.substackUrl,
     socials.twitter,
   ].filter(Boolean),
+};
+
+// WebSite schema: names the site as an entity, links it to the Person, and helps
+// search + answer engines resolve "Hardaat Singh Baath" → this domain.
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${identity.siteUrl}/#website`,
+  url: identity.siteUrl,
+  name: identity.name,
+  description,
+  inLanguage: "en",
+  publisher: { "@id": `${identity.siteUrl}/#person` },
+  author: { "@id": `${identity.siteUrl}/#person` },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -88,6 +103,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <ThemeProvider>
           <a
